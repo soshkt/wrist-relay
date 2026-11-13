@@ -1,0 +1,27 @@
+*.iml
+.gradle/
+.idea/
+.DS_Store
+local.properties
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/build/
+
+# Xcode per-user and build output
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.jks
+*.keystore
+*.ipa
+*.apk
+*.xcarchive/
+*.xcresult/
+
+# Local device diagnostics
+*.log
