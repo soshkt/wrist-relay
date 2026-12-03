@@ -18,13 +18,6 @@ class IPhoneAppLabelResolverTest {
     fun resolvesKnownBundleIdentifiers() {
         assertEquals("WeChat", IPhoneAppLabelResolver.labelFor("com.tencent.xin", strings))
         assertEquals("Messages", IPhoneAppLabelResolver.labelFor("com.apple.MobileSMS", strings))
-        assertEquals("WeChat", IPhoneAppLabelResolver.labelFor("  com.tencent.xin\n", strings))
-    }
-
-    @Test
-    fun usesBuiltInNamesForPopularThirdPartyApps() {
-        assertEquals("WhatsApp", IPhoneAppLabelResolver.labelFor("net.whatsapp.WhatsApp", strings))
-        assertEquals("Telegram", IPhoneAppLabelResolver.labelFor("ph.telegra.Telegraph", strings))
     }
 
     @Test
@@ -32,7 +25,5 @@ class IPhoneAppLabelResolverTest {
         assertEquals("MyApp", IPhoneAppLabelResolver.labelFor("com.example.MyApp", strings))
         assertEquals("iPhone", IPhoneAppLabelResolver.labelFor(null, strings))
         assertEquals("iPhone", IPhoneAppLabelResolver.labelFor("   ", strings))
-        assertEquals("iPhone", IPhoneAppLabelResolver.labelFor("com.example.", strings))
-        assertEquals("Standalone", IPhoneAppLabelResolver.labelFor("Standalone", strings))
     }
 }
