@@ -2,6 +2,7 @@ package io.github.ancsprobe.notification
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RelayAlertHistoryTest {
@@ -11,9 +12,9 @@ class RelayAlertHistoryTest {
 
     @Test
     fun repeatUidIsSilentButDifferentUidStillAlerts() {
-        post(10)
-        post(10)
-        post(11)
+        assertTrue(post(10))
+        assertTrue(post(10))
+        assertTrue(post(11))
         assertEquals(listOf(false, true, false), silent)
     }
 
@@ -25,6 +26,17 @@ class RelayAlertHistoryTest {
         history.reset()
         post(10)
         assertEquals(listOf(false, false, false), silent)
+    }
+
+    @Test
+    fun forgettingOneUidKeepsOthersSilent() {
+        post(10)
+        post(11)
+        history.forget(99)
+        history.forget(10)
+        post(10)
+        post(11)
+        assertEquals(listOf(false, false, false, true), silent)
     }
 
     @Test

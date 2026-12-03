@@ -2,7 +2,7 @@ package io.github.ancsprobe.ancs
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class AncsControlPointCodecTest {
@@ -25,8 +25,42 @@ class AncsControlPointCodecTest {
     }
 
     @Test
+    fun encodesUnsigned32BitBoundaryUids() {
+        val lowest = AncsControlPointCodec.getNotificationAttributesRequest(0)
+        val highest = AncsControlPointCodec.getNotificationAttributesRequest(0xffff_ffffL)
+
+        assertArrayEquals(byteArrayOf(0, 0, 0, 0), lowest.copyOfRange(1, 5))
+        assertArrayEquals(byteArrayOf(-1, -1, -1, -1), highest.copyOfRange(1, 5))
+        assertEquals(lowest.size, highest.size)
+    }
+
+    @Test
+    fun requestsEveryAttributeTheAssemblerExpectsInOrder() {
+        val request = AncsControlPointCodec.getNotificationAttributesRequest(1)
+        val boundedAttributes = setOf(
+            AncsControlPointCodec.ATTRIBUTE_TITLE,
+            AncsControlPointCodec.ATTRIBUTE_SUBTITLE,
+            AncsControlPointCodec.ATTRIBUTE_MESSAGE,
+        )
+
+        val encodedIds = mutableListOf<Int>()
+        var cursor = 5
+        while (cursor < request.size) {
+            val id = request[cursor].toInt() and 0xff
+            encodedIds += id
+            cursor += if (id in boundedAttributes) 3 else 1
+        }
+
+        assertEquals(AncsControlPointCodec.requestedAttributeIds, encodedIds)
+    }
+
+    @Test
     fun rejectsUidOutsideUnsigned32BitRange() {
-        assertTrue(runCatching { AncsControlPointCodec.getNotificationAttributesRequest(-1) }.isFailure)
-        assertTrue(runCatching { AncsControlPointCodec.getNotificationAttributesRequest(0x1_0000_0000) }.isFailure)
+        assertThrows(IllegalArgumentException::class.java) {
+            AncsControlPointCodec.getNotificationAttributesRequest(-1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AncsControlPointCodec.getNotificationAttributesRequest(0x1_0000_0000)
+        }
     }
 }

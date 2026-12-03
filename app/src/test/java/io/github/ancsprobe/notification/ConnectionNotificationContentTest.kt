@@ -1,6 +1,7 @@
 package io.github.ancsprobe.notification
 
 import io.github.ancsprobe.LocalizedStrings
+import io.github.ancsprobe.R
 import io.github.ancsprobe.ble.BleConnectionState
 import io.github.ancsprobe.ble.BleDebugSnapshot
 import org.junit.Assert.assertEquals
@@ -59,6 +60,54 @@ class ConnectionNotificationContentTest {
         assertEquals(
             connectionNotificationContent(first, strings),
             connectionNotificationContent(second, strings),
+        )
+    }
+
+    @Test
+    fun subscribedWithoutHealthCheckSaysAwaitingFirstCheck() {
+        val content = connectionNotificationContent(
+            BleDebugSnapshot(connectionState = BleConnectionState.Subscribed),
+            strings,
+        )
+
+        assertEquals(
+            ConnectionNotificationContent(
+                title = "${R.string.connection_connected}:",
+                text = "${R.string.connection_not_checked}:",
+            ),
+            content,
+        )
+    }
+
+    @Test
+    fun failedStateWithoutScheduledRetryIsWaiting() {
+        val content = connectionNotificationContent(
+            BleDebugSnapshot(connectionState = BleConnectionState.Failed("GATT error")),
+            strings,
+        )
+
+        assertEquals(
+            ConnectionNotificationContent(
+                title = "${R.string.connection_recovering}:",
+                text = "${R.string.connection_waiting}:",
+            ),
+            content,
+        )
+    }
+
+    @Test
+    fun intermediateStatesShowConnectingWithTheirLabel() {
+        val content = connectionNotificationContent(
+            BleDebugSnapshot(connectionState = BleConnectionState.DiscoveringServices),
+            strings,
+        )
+
+        assertEquals(
+            ConnectionNotificationContent(
+                title = "${R.string.connection_connecting}:",
+                text = "${R.string.state_discovering}:",
+            ),
+            content,
         )
     }
 }
